@@ -44,7 +44,7 @@ is wired through Android's KernelSU service hooks:
 KSU-Next module `moon-ssh`           (Android late_start service)
     └─ scripts/ksu-moon-ssh/service.sh
         └─ /etc/host-hooks/agents_start.sh        ← gated by /etc/host-hooks/agents.enabled
-            ├─ tmux-service freeloader -- … uvicorn freeloader.frontend.app:create_app …
+            ├─ tmux-service freeloader -- … uvicorn freeloader.server:create_default_app …
             └─ tmux-service hermes      -- hermes gateway run --replace
 ```
 

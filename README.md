@@ -159,13 +159,15 @@ FreelOAder itself. Three setup layers:
    use these CLIs interactively; it is intended for dedicated hosts only.
 
 1. **Run the server.** FreelOAder is a FastAPI app exposed via uvicorn.
-   `freeloader.frontend.app:create_app` is a factory (it constructs a
-   `Router` from `load_router_config()`), so the `--factory` flag is
-   required:
+   `freeloader.server:create_default_app` is the production factory —
+   it wires the adapters that are runnable on the canonical host
+   (Claude + Codex), runs the per-restart `purge_cli_state` hook, and
+   pulls thresholds from `freeloader.toml`. uvicorn's `--factory` flag
+   is required:
 
    ```bash
    uv sync
-   .venv/bin/uvicorn freeloader.frontend.app:create_app \
+   .venv/bin/uvicorn freeloader.server:create_default_app \
        --factory --host 127.0.0.1 --port 8000
    ```
 
@@ -173,12 +175,16 @@ FreelOAder itself. Three setup layers:
    non-streaming and SSE). Bind to `127.0.0.1` only — there is no auth
    layer, this is a personal proxy.
 
+   **Gemini is intentionally not wired** in this factory. gemini-cli
+   was retired; its replacement (Antigravity CLI) doesn't run on
+   `moon`. Restore by editing `src/freeloader/server.py` (one line)
+   if/when a working adapter exists. The lower-level factory
+   `freeloader.frontend.app:create_app` is unchanged and still accepts
+   any pre-built `Router` — useful for tests or alternate hosts.
+
    **No built-in process supervisor.** Wrap it in whatever your host
    already runs: a systemd unit on a normal Linux box, `tmux-service`
    on the `marble-server` chroot (see its `docs/05-agents.md`).
-   `lifecycle.purge_cli_state(data_dir)` exists for a future startup
-   hook but is not yet wired into the uvicorn entrypoint — restart
-   semantics today rely on the supervisor killing stragglers.
 
    **Build-cache gotcha on chroots/SELinux hosts.** If `uv sync` fails
    while building FreelOAder's own editable wheel with
